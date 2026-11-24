@@ -140,14 +140,6 @@ def test_markdown_tables_are_current():
                                                                         complement=gb / "exact_complement.csv")
 
 
-def test_count_of_exact_values_in_the_article():
-    tex = Path(os.environ.get("ARTICLE_DIR", ROOT.parent / "gradient-key")) / "constants.tex"
-    if not tex.exists():
-        pytest.skip("the gradient-key repository is not checked out next to this one")
-    n_big = sum(1 for r in csv.DictReader(open(ROOT / "data" / "gradient-bound" / "exact_formula.csv")) if int(r["n"]) <= 12 and int(r["m"]) > 12)
-    assert rf"\newcommand{{\exactcellsbig}}{{{n_big}}}" in tex.read_text()
-
-
 @pytest.mark.skipif(not ENGINE.exists(), reason="build/cpp/gradient_bound is not built")
 @pytest.mark.parametrize("m", range(4, 13))
 def test_engine_matches_the_exact_formulas(m):

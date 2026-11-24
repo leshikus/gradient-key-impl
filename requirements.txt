@@ -1,0 +1,4 @@
+# Versions with which the data were produced and checked (python 3.14.4).
+# Install: .venv/bin/pip install -r requirements.txt -e .
+mpmath==1.4.1
+pytest==9.2.0

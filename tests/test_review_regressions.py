@@ -1,4 +1,4 @@
-"""Regression tests for the source review of 2026-11-15 (GK-01 ... GK-12)."""
+"""Regression tests for the source review of 2026-11-15 (GK-02 ... GK-12)."""
 from __future__ import annotations
 
 import importlib.util
@@ -8,9 +8,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-import mpmath
 import pytest
-from mpmath import iv, libmp
 
 import gradient_key.gradient_bound as gb
 
@@ -30,14 +28,6 @@ def _engine(name, *args):
     if not path.exists():
         pytest.skip(f"build/cpp/{name} is not built")
     return subprocess.run([str(path), *map(str, args)], capture_output=True, text=True)
-
-
-def test_gk01_upper_endpoint_is_not_rounded_down():
-    iv.prec = 64
-    x = iv.mpf(1) / 3
-    rounded = mpmath.mpf(x.b)  # the old conversion: nearest at mp.prec
-    assert Fraction(*libmp.to_rational(rounded._mpf_)) < Fraction(1, 3)
-    assert Fraction(*libmp.to_rational(gb._upper(x)._mpf_)) >= Fraction(1, 3)
 
 
 def test_gk02_decimal_ceiling_is_exact():
@@ -82,11 +72,6 @@ def test_gk04_gk05_engines_reject_overflowing_cells():
     assert _engine("gradient_enum", "sym", "4", "8x", "1").returncode == 2
 
 
-def test_gk09_engine_fails_on_missing_data(tmp_path):
-    out = _engine("gradient_tplus", "cell", 30, 2**20, "--data", tmp_path)
-    assert out.returncode == 3 and "data error" in out.stderr
-
-
 @pytest.mark.parametrize("cell", [(3, 4), (3, 5), (4, 6), (4, 9)])
 def test_cross_engine_exact_values(cell):
     """Python brute force, Python path formula, C++ enumeration and the C++ modular formula agree exactly."""
@@ -105,19 +90,6 @@ def test_cross_engine_exact_values(cell):
 def test_formula_is_deterministic_across_threads():
     outs = {t: _engine("gradient_bound", "formula", 5, 12, t).stdout for t in (1, 2, 4)}
     assert outs[1] == outs[2] == outs[4]
-
-
-def test_gk11_no_global_precision_side_effects():
-    dps = mpmath.mp.dps
-    code = "import mpmath; d = mpmath.mp.dps; import gradient_key.gradient_analytic_9; raise SystemExit(mpmath.mp.dps != d)"
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "src" / "python"))
-    assert subprocess.run([sys.executable, "-c", code], env=env).returncode == 0
-    iv.prec = 53
-    import gradient_key.gradient_tplus as gt
-
-    gt.uniform_bound(30, 2**20)
-    gb.cylinder_tail(500, 1)
-    assert iv.prec == 53 and mpmath.mp.dps == dps
 
 
 def test_gk12_domain_errors():

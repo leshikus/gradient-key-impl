@@ -9,15 +9,11 @@ have a one in that row. The cost of a tree is its mean leaf depth.
 The functions here fall into three groups.
 
 - Exact values for small tables: :func:`gradient_cost`, :func:`exact_average`,
-  :func:`complete_cost`, :func:`distinct_probability`, :func:`quality_le1_probability`.
-- Exact or interval-rigorous constants used in the proofs:
-  :func:`balanced_probability`, :func:`fail_probability`,
-  :func:`theorem1_excess_bound`, :func:`chain_upper`, :func:`tail_mu`,
-  :func:`kappa_column`, :func:`rho_upper`, :func:`large_failure_log2`.
-- Plain floating-point versions for plots and checks: :func:`chain`, :func:`rho`.
-
-Rigorous constants use the interval arithmetic of ``mpmath.iv``; they return
-upper bounds as ``mpmath.mpf`` values. Floating-point functions are not proofs.
+  :func:`path_formula`, :func:`complete_cost`, :func:`distinct_probability`,
+  :func:`quality_le1_probability`.
+- Exact probabilities of one row and the excess bound used in the checks:
+  :func:`balanced_probability`, :func:`fail_probability`, :func:`theorem1_excess_bound`.
+- :func:`crt_combine` for the output of the engine ``gradient_bound``.
 
 AUTHORS:
 
@@ -39,25 +35,6 @@ import math
 from fractions import Fraction
 from math import comb
 
-import mpmath
-from mpmath import iv
-
-
-def _restore_iv_prec(f):
-    """Run ``f`` and restore the global ``mpmath.iv.prec`` it sets (callers keep their own precision)."""
-    import functools
-
-    @functools.wraps(f)
-    def g(*args, **kwargs):
-        saved = iv.prec
-        try:
-            return f(*args, **kwargs)
-        finally:
-            iv.prec = saved
-
-    return g
-
-
 __all__ = [
     "gradient_cost",
     "exact_average",
@@ -70,16 +47,7 @@ __all__ = [
     "balanced_probability",
     "fail_probability",
     "theorem1_excess_bound",
-    "chain",
     "crt_combine",
-    "chain_upper",
-    "tail_mu",
-    "best_tail_alpha",
-    "kappa_column",
-    "rho",
-    "rho_upper",
-    "cylinder_tail",
-    "large_failure_log2",
 ]
 
 
@@ -399,53 +367,10 @@ def theorem1_excess_bound(n, m):
     return (cmax - complete_cost(m)) * fail / distinct_probability(n, m)
 
 
-# ---------------------------------------------------------------- blocked key: the size chain
-
-
 def _h(x):
     if x <= 0 or x >= 1:
         return 0.0
     return -x * math.log2(x) - (1 - x) * math.log2(1 - x)
-
-
-def chain(b, smax, skip=True):
-    r"""
-    Return `[r_b(0), r_b(1), \dots, r_b(s_{\max})]` in floating point.
-
-    `r_b(s)` is the expected redundancy of the key that, at every fork of size
-    `s`, tests the best of `b` fresh uniform rows. With ``skip`` a row block of
-    quality 0 is passed over at no cost (the key `G_b` of the article); without
-    it such a test is charged.
-
-    EXAMPLES:
-
-    `b = 1` with skipping is the PATRICIA recursion, whose limit redundancy is
-    about `0.3327`; `b = 1` without skipping is the trie::
-
-        >>> r = chain(1, 64)
-        >>> r[2], round(r[3], 6)
-        (0.0, 0.081704)
-        >>> round(r[64], 3), round(chain(1, 64, skip=False)[64], 3)
-        (0.321, 1.321)
-    """
-    r = [0.0] * (smax + 1)
-    for s in range(2, smax + 1):
-        pm = [comb(s, k) / 2**s for k in range(s + 1)]
-        half = s // 2
-        c = [0.0] * (half + 2)  # c[q] = P(one row has quality < q)
-        acc = 0.0
-        for q in range(1, half + 1):
-            acc += pm[q - 1]
-            c[q] = 2 * acc
-        c[half + 1] = 1.0
-        p0 = c[1] ** b
-        tot = p0 if not skip else 0.0
-        for q in range(1, half + 1):
-            pq = c[q + 1] ** b - c[q] ** b
-            x = q / s
-            tot += pq * (1 - _h(x) + x * r[q] + (1 - x) * r[s - q])
-        r[s] = tot / (1 - p0)
-    return r
 
 
 def crt_combine(line):
@@ -497,223 +422,3 @@ def crt_combine(line):
     if not tables <= value <= (m - 1) * tables < modulus:
         raise ValueError(f"reconstruction out of range at n={n}, m={m}")
     return n, m, value
-
-
-@_restore_iv_prec
-def _upper(x):
-    """The upper endpoint of the interval ``x`` as an exact ``mpf`` (no rounding to ``mp.prec``).
-
-    ``mpmath.mpf(x.b)`` would round the endpoint to the nearest number of the working precision, which
-    can lie below it; ``make_mpf`` keeps the dyadic endpoint exactly.
-
-        >>> from fractions import Fraction
-        >>> from mpmath import libmp
-        >>> iv.prec = 64
-        >>> Fraction(*libmp.to_rational(_upper(iv.mpf(1) / 3)._mpf_)) >= Fraction(1, 3)
-        True
-    """
-    return mpmath.mp.make_mpf(x._mpi_[1])
-
-
-@_restore_iv_prec
-def chain_upper(b, s0, prec=64):
-    r"""
-    Return rigorous upper bounds for `r_b(1), \dots, r_b(s_0)` (skipping version).
-
-    Uses interval arithmetic; the result is a list of ``mpf`` upper bounds,
-    index `s`.
-
-    EXAMPLES::
-
-        >>> u = chain_upper(2, 40)
-        >>> f = chain(2, 40)
-        >>> all(f[s] <= float(u[s]) + 1e-12 and float(u[s]) - f[s] < 1e-9 for s in range(1, 41))
-        True
-    """
-    iv.prec = prec
-    one = iv.mpf(1)
-    ln2 = iv.log(2)
-    lo = [iv.mpf(0)] * (s0 + 1)
-    for s in range(2, s0 + 1):
-        scale = iv.mpf(2) ** (-s)
-        half = s // 2
-        c = [iv.mpf(0)] * (half + 2)
-        acc = 0
-        for q in range(1, half + 1):
-            acc += comb(s, q - 1)
-            c[q] = 2 * iv.mpf(acc) * scale
-        c[half + 1] = one
-        cb = [x**b for x in c]
-        tot = iv.mpf(0)
-        for q in range(1, half + 1):
-            pq = cb[q + 1] - cb[q]
-            x = iv.mpf(q) / s
-            y = one - x
-            hq = -(x * iv.log(x) + y * iv.log(y)) / ln2
-            tot += pq * (one - hq + x * lo[q] + y * lo[s - q])
-        lo[s] = tot / (one - cb[1])
-    return [_upper(v) for v in lo]
-
-
-@_restore_iv_prec
-def tail_mu(s0, alpha):
-    r"""
-    Return a rigorous upper bound for the constant `\mu` of the tail lemma:
-
-    .. MATH::
-
-        \mu = \frac{(s_0+1)^{\alpha-1}}{\phi_\alpha(1/4)\,(1 - 2e^{-(s_0+1)/8})},
-        \qquad \phi_\alpha(x) = x^{1-\alpha} + (1-x)^{1-\alpha} - 1 .
-
-    EXAMPLES::
-
-        >>> float(tail_mu(1000, 0.156)) < 0.031
-        True
-    """
-    iv.prec = 64
-    a = iv.mpf(alpha)
-    t = iv.mpf(s0 + 1)
-    phi = iv.mpf(0.25) ** (1 - a) + iv.mpf(0.75) ** (1 - a) - 1
-    val = t ** (a - 1) / (phi * (1 - 2 * iv.exp(-t / 8)))
-    return _upper(val)
-
-
-def best_tail_alpha(s0):
-    r"""
-    Return the `\alpha` in `\{0.001, \dots, 0.999\}` minimising :func:`tail_mu`, in floating point.
-
-    EXAMPLES::
-
-        >>> best_tail_alpha(1000)
-        0.156
-    """
-    def f(a):
-        return (s0 + 1) ** (a - 1) / (0.25 ** (1 - a) + 0.75 ** (1 - a) - 1)
-
-    return min((f(i / 1000), i / 1000) for i in range(1, 1000))[1]
-
-
-# ---------------------------------------------------------------- the gradient key itself
-
-
-def kappa_column(K, smax, margin=3):
-    r"""
-    Return the quality requirement `\kappa_K(s)` for `2 \le s \le s_{\max}` (index `s`).
-
-    `\kappa_K(s)` is the largest `k \le \lfloor s/2 \rfloor` with
-    `f_k(s)^K \le 2^{-(s+\text{margin})}`, or 1 if there is none. Then
-    `\binom ms f_{\kappa(s)}(s)^n \le m^{-\text{margin}}/s!` whenever `n \ge K\log m`.
-    The test is done in exact integer arithmetic.
-
-    EXAMPLES::
-
-        >>> kappa_column(30, 10)[2:]
-        [1, 1, 2, 2, 3, 3, 4, 4, 4]
-        >>> k = kappa_column(30, 60)
-        >>> all(k[s] == 1 or fail_probability(s, k[s]) ** 30 <= Fraction(1, 2 ** (s + 3)) for s in range(2, 61))
-        True
-    """
-    kap = [0, 0]
-    for s in range(2, smax + 1):
-        best = 1
-        acc = 0
-        lim = K * (s - 1) - s - margin  # need acc^K <= 2^lim, acc = sum_{j<k} C(s, j)
-        for k in range(1, s // 2 + 1):
-            acc += comb(s, k - 1)
-            if k == 1:
-                continue
-            if lim >= 0 and acc**K <= 1 << lim:
-                best = k
-            else:
-                break
-        kap.append(best)
-    return kap
-
-
-def rho(kappa, smax):
-    r"""
-    Return the largest redundancy of a `\kappa`-admissible tree, for `s \le s_{\max}`, in floating point.
-
-    A tree is `\kappa`-admissible when every fork of size `s` has a part of
-    size at least `\kappa(s)`.
-
-    EXAMPLES::
-
-        >>> r = rho([0, 0] + [s // 2 for s in range(2, 20)], 19)
-        >>> all(abs(r[s] - (float(complete_cost(s)) - math.log2(s))) < 1e-12 for s in range(1, 20))
-        True
-    """
-    r = [0.0] * (smax + 1)
-    for s in range(2, smax + 1):
-        r[s] = max(1 - _h(k / s) + k / s * r[k] + (s - k) / s * r[s - k] for k in range(kappa[s], s // 2 + 1))
-    return r
-
-
-@_restore_iv_prec
-def rho_upper(kappa, smax, prec=64):
-    r"""
-    Return rigorous upper bounds for :func:`rho`, as a list of ``mpf``.
-
-    EXAMPLES::
-
-        >>> k = kappa_column(30, 50)
-        >>> u, f = rho_upper(k, 50), rho(k, 50)
-        >>> all(f[s] <= float(u[s]) + 1e-12 and float(u[s]) - f[s] < 1e-9 for s in range(1, 51))
-        True
-    """
-    iv.prec = prec
-    one = iv.mpf(1)
-    ln2 = iv.log(2)
-    up = [mpmath.mpf(0)] * (smax + 1)
-    for s in range(2, smax + 1):
-        best = mpmath.mpf(0)
-        for k in range(kappa[s], s // 2 + 1):
-            x = iv.mpf(k) / s
-            y = one - x
-            hk = -(x * iv.log(x) + y * iv.log(y)) / ln2
-            v = one - hk + x * up[k] + y * up[s - k]
-            best = max(best, _upper(v))
-        up[s] = best
-    return up
-
-
-@_restore_iv_prec
-def cylinder_tail(s1, x):
-    r"""
-    Return `4x/(s_1(1-\theta))` with `\theta = 1/2 + \sqrt{x/s_1}` (rigorous upper bound).
-
-    It bounds the part of the redundancy that comes from forks of size more
-    than `s_1` in a tree whose forks of size `s > s_1` have imbalance at most `\sqrt{xs}`.
-
-    EXAMPLES::
-
-        >>> round(float(cylinder_tail(500, 1)), 4)
-        0.0176
-    """
-    iv.prec = 64
-    th = iv.mpf(0.5) + iv.sqrt(iv.mpf(x) / s1)
-    return _upper(4 * iv.mpf(x) / (s1 * (1 - th)))
-
-
-def large_failure_log2(n, m, s1, x):
-    r"""
-    Return an upper bound for `\log_2` of `\frac m2 (d^*+1)(2n)^{d^*}g^{n-d^*}`,
-    with `g = 2e^{-2x}` and `d^* = \lfloor \log(m/s_1)/\log(1/\theta)\rfloor`.
-    Returns ``-inf`` when `m \le s_1`.
-
-    EXAMPLES::
-
-        >>> large_failure_log2(1000, 2**20, 500, 1) < -10
-        True
-        >>> large_failure_log2(100, 400, 500, 1)
-        -inf
-    """
-    if m <= s1:
-        return -math.inf
-    theta = 0.5 + math.sqrt(x / s1)
-    dstar = math.floor(math.log2(m / s1) / -math.log2(theta) + 1e-12)
-    if n <= dstar:
-        return math.inf
-    log2g = 1 - 2 * x / math.log(2)
-    val = math.log2(m / 2) + math.log2(dstar + 1) + dstar * math.log2(2 * n) + (n - dstar) * log2g
-    return val + 1e-9

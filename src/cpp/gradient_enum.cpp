@@ -1,5 +1,5 @@
-// gradient_enum: exact enumeration of all n x m binary matrices for Step 9 of the
-// analytic estimate of the gradient key (codes: articles/gradient-bound/analytic/).
+// gradient_enum: exact enumeration of all n x m binary matrices (written for an earlier analytic
+// estimate of the gradient key; kept as an independent enumeration engine).
 //
 // Under the uniform measure on all n x m matrices (iid fair bits; columns need not be
 // distinct) the gradient key G is run with the rule of Step 1: at a set S with |S| >= 2
