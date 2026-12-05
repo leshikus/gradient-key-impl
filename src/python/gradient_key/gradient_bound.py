@@ -108,7 +108,7 @@ def gradient_cost(columns, n):
 
 def exact_average(n, m):
     r"""
-    Return `t_{n,m}(G)`, the average cost of the gradient key over `\mathcal A_{n,m}`.
+    Return `C_avg(n,m;G)`, the average cost of the gradient search tree over `\mathcal A_{n,m}`.
 
     The cost does not depend on the order of the columns, so the average is
     taken over `m`-subsets of `\{0,1\}^n`. Brute force; the C++ engine
@@ -155,7 +155,7 @@ def _partition_weight(lam):
 
 def path_formula(n, m):
     r"""
-    Return `t_{n,m}(G)` from the path formula of the article (exact, slow reference version).
+    Return `C_avg(n,m;G)` from the path formula of the article (Appendix A; exact, slow reference version).
 
     The sum runs over chains `m = s_0 > \dots > s_d \ge 2` and one integer
     partition of each cell size; see ``src/cpp/gradient_bound.cpp`` for the fast
@@ -245,7 +245,7 @@ def path_formula_terms(n, m):
 
 def complete_cost(m):
     r"""
-    Return the cost `l + 2 - 2^{l+1}/m` of the complete tree on `m` leaves, `l = \lfloor\log m\rfloor`.
+    Return `C_min(m) = l + 2 - 2^{l+1}/m`, the minimum cost of a binary tree with `m` leaves, `l = \lfloor\log_2 m\rfloor`.
 
     EXAMPLES::
 
@@ -260,7 +260,7 @@ def complete_cost(m):
 
 def complete_redundancy_sup():
     r"""
-    Return `\gamma = 2 - 1/\ln 2 - \log(2\ln 2)`, the supremum of `C(m) - \log m`.
+    Return `\gamma = 2 - 1/\ln 2 - \log(2\ln 2)`, the supremum of `C_min(m) - \log_2 m`.
 
     EXAMPLES::
 
@@ -378,7 +378,7 @@ def crt_combine(line):
     Return ``(n, m, T)`` from one ``formula`` line of the engine ``gradient_bound``: ``n,m,a,b,p1:r1,...,pk:rk``.
 
     The residues modulo all primes but the last are combined by Chinese remainders; the last prime is a check of
-    the arithmetic. ``T = (2^n)_m t_{n,m}(G)`` must satisfy ``(2^n)_m <= T <= (m-1)(2^n)_m < modulus``. Every
+    the arithmetic. ``T = (2^n)_m C_avg(n,m;G)`` must satisfy ``(2^n)_m <= T <= (m-1)(2^n)_m < modulus``. Every
     check raises ``ValueError`` (not ``assert``, which ``python -O`` removes).
 
     EXAMPLES::

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact values near the complete cube by enumerating the missing words (engine build/cpp/gradient_complement).
+"""Exact values for `m` near `2^n` by enumerating the missing words (engine build/cpp/gradient_complement).
 
     .venv/bin/python scripts/complement_data.py <n> <m> [<m> ...] [--threads T]
 
