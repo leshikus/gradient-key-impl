@@ -59,8 +59,8 @@ a_j=\sum_{k\ge j}(-1)^{k-j}\binom kj\frac{B_k}{k!}.
 \end{gathered}
 ```
 
-Here $`B_k\ge0`$, and all $`B_k`$ vanish if $`m\le3`$. For $`m\ge4`$, let $`J`$ be the largest $`k`$ with $`B_k>0`$;
-then $`m-1\le J<M`$, $`a_J=B_J/J!>0`$ and $`a_j=0`$ for $`j>J`$. Corollary 4.2 of the article gives
+Here $`B_k\ge0`$, and all $`B_k`$ vanish if $`m\le3`$. For $`m\ge4`$, let $`J`$ be the largest $`k`$ with $`B_k\gt 0`$;
+then $`m-1\le J\lt M`$, $`a_J=B_J/J!\gt 0`$ and $`a_j=0`$ for $`j\gt J`$. Corollary 4.2 of the article gives
 $`X_{\mathrm{avg}}(n,m;G)=A_mr_m^n\bigl(1+O_m(\theta_m^n)\bigr)`$ as $`n\to\infty`$, with $`A_m=a_J`$,
 $`r_m=J/2^{m-1}`$ and $`\theta_m=(J-1)/J`$.
 
@@ -87,11 +87,8 @@ of $`n\times m`$ matrices with distinct columns and row $`i`$ in $`R_i`$ for eac
 
 *Proof.* We use the Möbius function of the lattice of set partitions [[1]](#references). Order $`\mathcal P_m`$ by
 refinement: $`p\preceq q`$ if every block of $`p`$ is contained in a block of $`q`$. As $`\mu(p)`$ is the Möbius
-function of $`\mathcal P_m`$ from its least element, for every $`\sigma\in\mathcal P_m`$
-
-```math
-\sum_{p\preceq\sigma}\mu(p)=\begin{cases}1,&\text{if all blocks of }\sigma\text{ are singletons},\\0,&\text{otherwise}.\end{cases}
-```
+function of $`\mathcal P_m`$ from its least element, for every $`\sigma\in\mathcal P_m`$ the sum $`\sum_{p\preceq\sigma}\mu(p)`$ is $`1`$ if all blocks of $`\sigma`$ are
+singletons, and $`0`$ otherwise.
 
 For a matrix $`A`$, let $`A_i`$ be its row $`i`$, and let $`\sigma(A)`$ be the partition of $`\{1,\dots,m\}`$ into
 classes of equal columns. Every row of $`A`$ is constant on each block of $`p`$ exactly when $`p\preceq\sigma(A)`$. So
@@ -113,15 +110,15 @@ $`|R_i(p)|=r_i(p)`$. The condition $`p\preceq\sigma(A)`$ holds exactly when $`A_
 Each row $`i`$ is chosen independently in $`r_i(p)`$ ways, so this inner sum is $`\prod_{i=1}^nr_i(p)`$, which gives
 the lemma. ∎
 
-*Paths.* A *chain* is a sequence $`\mathbf s=(s_0,\dots,s_d)`$ with $`m=s_0>s_1>\dots>s_d\ge2`$: the sizes of the
+*Paths.* A *chain* is a sequence $`\mathbf s=(s_0,\dots,s_d)`$ with $`m=s_0\gt s_1\gt \dots\gt s_d\ge2`$: the sizes of the
 candidate sets on the root path of column $`1`$, down to a fork at depth $`d=d(\mathbf s)`$. Let $`\mathcal C_{m,n}`$ be
-the set of chains with $`0\le d\le n-1`$. Put $`\Delta_j=s_j-s_{j+1}`$, $`q_j=\min(\Delta_j,s_{j+1})`$ for $`j<d`$, and
+the set of chains with $`0\le d\le n-1`$. Put $`\Delta_j=s_j-s_{j+1}`$, $`q_j=\min(\Delta_j,s_{j+1})`$ for $`j\lt d`$, and
 $`\Delta_d=s_d`$; so $`q_j`$ is the quality of the row tested at depth $`j`$. For each chain, fix any nested candidate
 sets $`\{1,\dots,m\}=S_0\supset\dots\supset S_d\ni1`$ with $`|S_j|=s_j`$. The *cells* are the sets
-$`S_j\setminus S_{j+1}`$ ($`j<d`$) of columns that leave the path at depth $`j`$, and $`S_d`$. Let $`\rho`$ be an
+$`S_j\setminus S_{j+1}`$ ($`j\lt d`$) of columns that leave the path at depth $`j`$, and $`S_d`$. Let $`\rho`$ be an
 injective map $`\{0,\dots,d-1\}\to\{1,\dots,n\}`$; $`\rho(j)`$ is the row tested at depth $`j`$. Put
-$`M_i=\{j:\rho(j)<i\}`$, the depths whose tested row comes before row $`i`$. The path imposes the following conditions
-on row $`i`$, for each $`j<d`$. If $`i=\rho(j)`$, the row is constant on $`S_{j+1}`$ and on $`S_j\setminus S_{j+1}`$,
+$`M_i=\{j:\rho(j)\lt i\}`$, the depths whose tested row comes before row $`i`$. The path imposes the following conditions
+on row $`i`$, for each $`j\lt d`$. If $`i=\rho(j)`$, the row is constant on $`S_{j+1}`$ and on $`S_j\setminus S_{j+1}`$,
 with different values. Otherwise its quality on $`S_j`$ is at most $`q_j`$ for $`j\in M_i`$ and less than $`q_j`$ for
 $`j\notin M_i`$. As $`G`$ takes the first row of largest quality, a row after the row tested at depth $`j`$ may tie with
 it, a row before it may not. Let $`R_i^\rho`$ be the set of rows that satisfy these conditions on row $`i`$, and let
@@ -134,14 +131,14 @@ $`r_i^\rho(p)`$ be the number of rows in $`R_i^\rho`$ that are constant on every
 C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(\prod_{j<d}\binom{s_j-1}{s_{j+1}-1}\Bigr)\sum_\rho\ \sum_{p\in\mathcal P_m}\mu(p)\prod_{i=1}^nr_i^\rho(p),
 ```
 
-over all injective maps $`\rho`$. A chain contributes $`0`$ if for some $`j<d`$ either $`q_j(n-j)<s_j-1`$, or
-$`\max(\Delta_j,s_{j+1})>2^{n-j-1}`$.
+over all injective maps $`\rho`$. A chain contributes $`0`$ if for some $`j\lt d`$ either $`q_j(n-j)\lt s_j-1`$, or
+$`\max(\Delta_j,s_{j+1})\gt 2^{n-j-1}`$.
 
 *Proof.* By symmetry of the columns, $`(2^n)_m\,C_{\mathrm{avg}}(n,m;G)`$ is the sum of $`L_1`$ over
 $`\mathcal A_{n,m}`$. So it counts pairs $`(A,v)`$ with $`A\in\mathcal A_{n,m}`$ and $`v`$ a fork of $`G(A)`$ whose
 candidate set contains column $`1`$. Let $`v`$ be at depth $`d`$, with candidate sets $`S_0\supset\dots\supset S_d`$ of
 sizes $`\mathbf s`$ on its root path and tested rows $`\rho(0),\dots,\rho(d-1)`$. There are
-$`\prod_{j<d}\binom{s_j-1}{s_{j+1}-1}`$ choices of the candidate sets, as $`S_{j+1}`$ consists of column $`1`$ and
+$`\prod_{j\lt d}\binom{s_j-1}{s_{j+1}-1}`$ choices of the candidate sets, as $`S_{j+1}`$ consists of column $`1`$ and
 $`s_{j+1}-1`$ of the other columns of $`S_j`$; by symmetry each contributes equally. For fixed candidate sets and
 $`\rho`$, $`A`$ has this path exactly when every row $`i`$ lies in $`R_i^\rho`$. Lemma S2.1, with $`R_i=R_i^\rho`$,
 counts these $`A`$, which gives the formula.
@@ -154,7 +151,7 @@ the parts $`S_j\setminus S_{j+1}`$ and $`S_{j+1}`$. So the columns of each part 
 rows, and each part has at most $`2^{n-j-1}`$ columns. ∎
 
 *Types.* The formula of Proposition S2.2 sums over all set partitions of $`\{1,\dots,m\}`$; we group them by types. If
-a block of $`p`$ meets the cells $`k<l`$, then $`r_{\rho(k)}^\rho(p)=0`$, as row $`\rho(k)`$ takes different values on
+a block of $`p`$ meets the cells $`k\lt l`$, then $`r_{\rho(k)}^\rho(p)=0`$, as row $`\rho(k)`$ takes different values on
 the two cells. So only the $`p`$ that consist of set partitions $`p_j`$ of the cells contribute, with
 $`\mu(p)=\prod_{j\le d}\mu(p_j)`$; here $`\mu`$ of a set partition of any finite set is the same product over its
 blocks. The *type* of a set partition of a cell is the partition $`\lambda`$ of the integer $`|\lambda|=\Delta_j`$
@@ -167,15 +164,15 @@ $`c(\lambda)=(-1)^{|\lambda|-\#\lambda}|\lambda|!\big/\prod_i\lambda_i\prod_v\ma
 Given types $`\lambda_0,\dots,\lambda_d`$, split each cell into *blocks* of the sizes $`\lambda_j`$, in any way;
 $`W`$ and $`U_j`$ below do not depend on the choice. Assigning one bit to each block determines a row constant on every
 block. For $`M\subseteq\{0,\dots,d-1\}`$, $`W(M)`$ is the number of such rows whose quality on $`S_k`$ is at most
-$`q_k`$ for $`k\in M`$ and less than $`q_k`$ for $`k\notin M`$, for all $`k<d`$. For $`j<d`$, $`U_j(M)`$ is the number
+$`q_k`$ for $`k\in M`$ and less than $`q_k`$ for $`k\notin M`$, for all $`k\lt d`$. For $`j\lt d`$, $`U_j(M)`$ is the number
 of such rows that are constant on $`S_{j+1}`$, take the other value on $`S_j\setminus S_{j+1}`$, and satisfy the
-quality conditions in the definition of $`W(M)`$ for $`k<j`$.
+quality conditions in the definition of $`W(M)`$ for $`k\lt j`$.
 
 A row constant on the blocks of $`p`$ is such a row, and its number of ones on $`S_k`$ is the total size of the blocks
 with bit $`1`$ in the cells of $`S_k`$. So $`r_i^\rho(p)`$ depends only on the types $`\lambda_j`$ of the $`p_j`$. A
 row $`i\notin\operatorname{im}\rho`$ gives $`r_i^\rho(p)=W(M_i)`$. Row $`\rho(j)`$ gives
 $`r_{\rho(j)}^\rho(p)=U_j(M_{\rho(j)})`$: its quality on every later candidate set $`S_k\subseteq S_{j+1}`$ is $`0`$,
-so the conditions at depths $`k>j`$ hold. For $`d=0`$ there is no tested row, and every row gives $`W(\emptyset)`$,
+so the conditions at depths $`k\gt j`$ hold. For $`d=0`$ there is no tested row, and every row gives $`W(\emptyset)`$,
 the number of all rows constant on the blocks. Summing $`\prod_j\mu(p_j)`$ over the $`p_j`$ of types $`\lambda_j`$
 gives $`\prod_jc(\lambda_j)`$, so
 
@@ -186,7 +183,7 @@ C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(
 ```
 
 where $`\lambda_j`$ runs over the partitions of the integer $`\Delta_j`$, and
-$`F_n=\sum_\rho\prod_{i\notin\operatorname{im}\rho}W(M_i)\prod_{j<d}U_j(M_{\rho(j)})`$; $`W`$, $`U_j`$ and $`F_n`$
+$`F_n=\sum_\rho\prod_{i\notin\operatorname{im}\rho}W(M_i)\prod_{j\lt d}U_j(M_{\rho(j)})`$; $`W`$, $`U_j`$ and $`F_n`$
 depend on $`\mathbf s`$ and $`\lambda_0,\dots,\lambda_d`$.
 
 <a id="remark-s2-3"></a>
@@ -272,10 +269,10 @@ ball, extended by the common bit of that side in row $`j`$. Let $`y,z`$ be the o
 $`y_j=z_j\ne c_j`$. For a row $`i\ne j`$ exactly one word of the ball has $`i`$-th bit $`\ne c_i`$. So row $`i`$ has
 $`\min(r_0,r_1)=1+d_i`$, where $`d_i\le2`$ counts the words among $`y,z`$ with $`i`$-th bit $`\ne c_i`$; indeed
 $`1+d_i\le3\le n+1-d_i`$ for $`n\ge4`$. Row $`j`$ is the first row of largest $`\min(r_0,r_1)`$ exactly when
-$`d_i=0`$ for $`i<j`$ and $`d_i\le1`$ for $`i>j`$. For given $`j`$ and $`c`$, which fixes the side, $`y`$ and $`z`$
+$`d_i=0`$ for $`i\lt j`$ and $`d_i\le1`$ for $`i\gt j`$. For given $`j`$ and $`c`$, which fixes the side, $`y`$ and $`z`$
 agree with $`c`$ before row $`j`$ and differ from it in row $`j`$. After row $`j`$, $`(y_i,z_i)`$ is one of the three
 pairs $`(c_i,c_i)`$, $`(c_i,1-c_i)`$, $`(1-c_i,c_i)`$. Of these $`3^{n-j}`$ ordered pairs $`(y,z)`$, exactly one has
-$`y=z`$, namely $`y_i=z_i=c_i`$ for all $`i>j`$. Excluding it and dividing by $`2`$ for the order gives
+$`y=z`$, namely $`y_i=z_i=c_i`$ for all $`i\gt j`$. Excluding it and dividing by $`2`$ for the order gives
 $`(3^{n-j}-1)/2`$ pairs $`\{y,z\}`$. As $`R`$ determines $`j`$, the ball and $`c`$,
 
 ```math
@@ -313,7 +310,7 @@ The coefficients are computed as follows (`src/python/gradient_key/small_formula
 1. The path-formula engine `gradient_bound formula-all` computes $`T=(2^n)_m\,C_{\mathrm{avg}}(n,m;G)`$ (Remark S2.3)
    for every $`n\le M+e-1`$ with $`m\le2^n`$, where $`e=6`$ for $`m=9,10`$ and $`e=8`$ otherwise. This gives
    $`N_m(n)=T-(2^n)_mC_{\min}(m)`$.
-2. For $`0\le n<\lceil\log_2m\rceil`$, $`N_m(n)=0`$ by [Lemma S4.2](#lemma-s4-2).
+2. For $`0\le n\lt \lceil\log_2m\rceil`$, $`N_m(n)=0`$ by [Lemma S4.2](#lemma-s4-2).
 3. By [Lemma S4.3](#lemma-s4-3), the values $`N_m(0),\dots,N_m(M-1)`$ determine $`a_1,\dots,a_M`$. The program solves
    this Vandermonde system by Lagrange interpolation on the nodes $`2,4,\dots,2M`$, in rational arithmetic.
 4. The program checks the resulting $`N_m(n)`$ against the engine at the $`e`$ further values $`n=M,\dots,M+e-1`$.
@@ -357,10 +354,10 @@ distinct. So $`m!`$ divides $`2^k|\mathcal T_k|`$. Hence the odd part of $`m`$, 
 divides $`|\mathcal T_k|`$, and $`|\mathcal T_k|\,C_{\min}(m)`$ is an integer. ∎
 
 <a id="lemma-s4-2"></a>
-**Lemma S4.2.** (a) $`N_m(n)=0`$ for $`1\le n<\lceil\log_2m\rceil`$. (b) $`N_m(0)=0`$.
+**Lemma S4.2.** (a) $`N_m(n)=0`$ for $`1\le n\lt \lceil\log_2m\rceil`$. (b) $`N_m(0)=0`$.
 
-*Proof.* (a) As $`n<\lceil\log_2m\rceil`$, $`2^n<m`$. For $`k\le n`$, representatives of $`k`$ row types give each
-column a word of $`\{0,1\}^k`$, and $`2^k<m`$; so no $`k`$-tuple separates the columns, and $`B_k=0`$. For $`k>n`$,
+*Proof.* (a) As $`n\lt \lceil\log_2m\rceil`$, $`2^n\lt m`$. For $`k\le n`$, representatives of $`k`$ row types give each
+column a word of $`\{0,1\}^k`$, and $`2^k\lt m`$; so no $`k`$-tuple separates the columns, and $`B_k=0`$. For $`k\gt n`$,
 $`S(n,k)=0`$. So every term of $`N_m(n)=2^n\sum_kB_kS(n,k)`$ vanishes.
 
 (b) By the definition of $`a_j`$ and $`\sum_{j=0}^k(-1)^{k-j}\binom kj=0`$ for $`k\ge1`$,
@@ -388,7 +385,7 @@ type. Hence $`B_{k+1}=b_{k+1}+(k+1)b_k`$ for $`k\ge0`$. Also $`b_M=0`$, as only 
 $`a_1,\dots,a_M`$ with the Vandermonde matrix $`\bigl((2j)^n\bigr)`$. Its nodes $`2,4,\dots,2M`$ are distinct, so the
 matrix is invertible. ∎
 
-By Lemma S4.2 and Proposition 4.1, $`N_m(n)=0`$ for $`0\le n<\lceil\log_2m\rceil`$, and
+By Lemma S4.2 and Proposition 4.1, $`N_m(n)=0`$ for $`0\le n\lt \lceil\log_2m\rceil`$, and
 $`N_m(n)=(2^n)_m\,X_{\mathrm{avg}}(n,m;G)`$ for $`n\ge\lceil\log_2m\rceil`$.
 
 <a id="lemma-s4-4"></a>
@@ -481,7 +478,7 @@ declaration names keep an earlier numbering of the article;
 | Lemmas 3.1–3.3 and Theorem 3.4 of the article | `theorem_4_4`; the lemmas: `Section4/STATUS.md` | `Section4/Theorem44.lean` |
 | Proposition 4.1 | `prop_small_m`, `prop32_stirling_form`, `Bint_nonneg`, `Bint_small`, `J_bounds`, `coeffA_J` | `SmallM.lean`, `SmallItems.lean` |
 | Corollary 4.2 | `cor_exp` | `Asymptotic.lean` |
-| $`C_{\mathrm{avg}}(3,5;G)=C_{\min}(5)<C_{\mathrm{avg}}(4,5;G)`$ (end of Section 4 of the article) | `strict_five` | `StrictFive.lean` |
+| $`C_{\mathrm{avg}}(3,5;G)=C_{\min}(5)\lt C_{\mathrm{avg}}(4,5;G)`$ (end of Section 4 of the article) | `strict_five` | `StrictFive.lean` |
 | [Lemma S2.1](#lemma-s2-1) | `card_valid_with_row_constraints` | `PathMobius.lean` |
 | [Proposition S2.2](#proposition-s2-2) | `prop_path_formula_sets`; the last claim: `prop_path_prune` | `PathFormula.lean`, `PathPrune.lean` |
 | [Equation (S1)](#equation-s1) | `prop_path_formula` | `PathFormula.lean` |
