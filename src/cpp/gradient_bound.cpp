@@ -14,7 +14,8 @@
 // Subcommands:
 //   exact <n> <m>              brute force over all m-subsets of {0,1}^n: t_{n,m}(G);
 //                              prints "n,m,numerator,denominator"
-//   formula <n> <m> <threads>  the path formula of the article: the number
+//   formula <n> <m> <threads>  the path formula (Proposition S2.2 of
+//                              docs/supplementary-exact-results.md): the number
 //                              N = sum over tables of the depth of column 1, as
 //                              residues modulo 62-bit primes (combined by
 //                              scripts/gradient_bound_data.py);
@@ -467,7 +468,7 @@ struct Formula {
     tuples += w.tuples;
   }
 
-  // A chain with no table in A_{n,m} is skipped; see the article for why the sum there is 0.
+  // A chain with no table in A_{n,m} is skipped; see the proof of Proposition S2.2 for why the sum there is 0.
   bool feasible_prefix(int j, int sj, int next) const {
     const int a = sj - next, q = std::min(a, next);
     if (n - j <= 0) return false;

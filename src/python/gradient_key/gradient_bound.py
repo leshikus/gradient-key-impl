@@ -155,7 +155,7 @@ def _partition_weight(lam):
 
 def path_formula(n, m):
     r"""
-    Return `C_avg(n,m;G)` from the path formula of the article (Appendix A; exact, slow reference version).
+    Return `C_avg(n,m;G)` from the path formula (Proposition S2.2 of docs/supplementary-exact-results.md; exact, slow reference version).
 
     The sum runs over chains `m = s_0 > \dots > s_d \ge 2` and one integer
     partition of each cell size; see ``src/cpp/gradient_bound.cpp`` for the fast
