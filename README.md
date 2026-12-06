@@ -5,7 +5,8 @@ The code was moved here from `leshikus/keytrees`; the history is there.
 
 - `src/cpp/`: engines in C++23. `gradient_bound`: the path formula modulo 62-bit primes (`formula`; `formula-all` gives
   every `n <= nmax` in one parallel pass) and brute force (`exact`); `gradient_complement`: enumeration of the missing
-  words; `gradient_enum`: an independent enumeration of all `n x m` matrices.
+  words (the reduction to the sets that contain the word `0`, by complementing rows, is proved in its header and in
+  `Section3/Translation.lean` of gradient-key-lean); `gradient_enum`: an independent enumeration of all `n x m` matrices.
 - `src/python/gradient_key/`: the Python path formula, brute force and Chinese remainders (`gradient_bound.py`) and the
   exact formulas for small `m` (`small_formulas.py`), with doctests.
 - `scripts/`: regenerate the data (`gradient_bound_data.py`, `small_formulas_data.py`, `complement_data.py`) and

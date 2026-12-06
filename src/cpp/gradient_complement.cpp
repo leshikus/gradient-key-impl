@@ -1,13 +1,17 @@
-// gradient_complement: exact t_{n,m}(G) near the complete cube, m = 2^n - r, by enumerating the r missing words.
+// gradient_complement: exact C_avg(n,m;G) for m = 2^n - r near 2^n, by enumerating the r missing words.
 //
 // A table with distinct columns is an ordered choice of m distinct words of {0,1}^n, and the average leaf depth
-// Lbar of G does not depend on the order of the columns. So
-//   t_{n,m}(G) = (sum over m-subsets X of {0,1}^n of the depth sum of G(X)) / (m * C(2^n, m)),
+// of G does not depend on the order of the columns. So
+//   C_avg(n,m;G) = (sum over m-subsets X of {0,1}^n of the depth sum of G(X)) / (m * C(2^n, m)),
 // and X is the complement of an r-subset R. Complementing row i (all words w -> w ^ e_i) keeps every quality and
 // only swaps the children of the forks that test row i, so the depth sum is invariant under XOR translations
-// w -> w ^ v. Hence, with f(R) the depth sum of G({0,1}^n minus R),
-//   sum_R f(R) = (2^n / r) * sum_{R containing word 0} f(R),
-// and t_{n,m}(G) = sum_{R containing 0} f(R) / (m * C(2^n - 1, r - 1)).
+// w -> w ^ v. Let f(R) be the depth sum of G({0,1}^n minus R); then f(R ^ v) = f(R). The map (R, w) -> (R ^ w, w)
+// with w in R is a bijection onto the pairs (R', w) with 0 in R' and w in {0,1}^n. Each R occurs in r pairs on
+// the left and each R' in 2^n pairs on the right, and f(R) = f(R ^ w); hence
+//   r * sum_R f(R) = 2^n * sum_{R containing word 0} f(R),
+// and C_avg(n,m;G) = sum_{R containing 0} f(R) / (m * C(2^n - 1, r - 1)).
+// Lean proof of this reduction: gradient-key-lean, Section3/Translation.lean (translate_totalDepth,
+// missing_weighted_count, missing_mean_eq).
 // The engine enumerates the C(2^n - 1, r - 1) sets R containing word 0 and builds G on the m remaining words
 // as 64-bit masks (n <= 6). It prints "n,m,numerator,denominator" (not reduced) with
 // numerator = sum of f(R) and denominator = m * (number of sets R enumerated).
