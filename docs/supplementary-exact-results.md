@@ -128,7 +128,7 @@ $`r_i^\rho(p)`$ be the number of rows in $`R_i^\rho`$ that are constant on every
 **Proposition S2.2** (path formula).
 
 ```math
-C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(\prod_{j<d}\binom{s_j-1}{s_{j+1}-1}\Bigr)\sum_\rho\ \sum_{p\in\mathcal P_m}\mu(p)\prod_{i=1}^nr_i^\rho(p),
+C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(\prod_{j\lt d}\binom{s_j-1}{s_{j+1}-1}\Bigr)\sum_\rho\ \sum_{p\in\mathcal P_m}\mu(p)\prod_{i=1}^nr_i^\rho(p),
 ```
 
 over all injective maps $`\rho`$. A chain contributes $`0`$ if for some $`j\lt d`$ either $`q_j(n-j)\lt s_j-1`$, or
@@ -170,7 +170,7 @@ quality conditions in the definition of $`W(M)`$ for $`k\lt j`$.
 
 A row constant on the blocks of $`p`$ is such a row, and its number of ones on $`S_k`$ is the total size of the blocks
 with bit $`1`$ in the cells of $`S_k`$. So $`r_i^\rho(p)`$ depends only on the types $`\lambda_j`$ of the $`p_j`$. A
-row $`i\notin\operatorname{im}\rho`$ gives $`r_i^\rho(p)=W(M_i)`$. Row $`\rho(j)`$ gives
+row $`i\notin\mathrm{im}\,\rho`$ gives $`r_i^\rho(p)=W(M_i)`$. Row $`\rho(j)`$ gives
 $`r_{\rho(j)}^\rho(p)=U_j(M_{\rho(j)})`$: its quality on every later candidate set $`S_k\subseteq S_{j+1}`$ is $`0`$,
 so the conditions at depths $`k\gt j`$ hold. For $`d=0`$ there is no tested row, and every row gives $`W(\emptyset)`$,
 the number of all rows constant on the blocks. Summing $`\prod_j\mu(p_j)`$ over the $`p_j`$ of types $`\lambda_j`$
@@ -179,11 +179,11 @@ gives $`\prod_jc(\lambda_j)`$, so
 <a id="equation-s1"></a>
 
 ```math
-C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(\prod_{j<d}\binom{s_j-1}{s_{j+1}-1}\Bigr)\sum_{\lambda_0,\dots,\lambda_d}\ \prod_{j\le d}c(\lambda_j)\;F_n,\tag{S1}
+C_{\mathrm{avg}}(n,m;G)=\frac1{(2^n)_m}\sum_{\mathbf s\in\mathcal C_{m,n}}\Bigl(\prod_{j\lt d}\binom{s_j-1}{s_{j+1}-1}\Bigr)\sum_{\lambda_0,\dots,\lambda_d}\ \prod_{j\le d}c(\lambda_j)\;F_n,\tag{S1}
 ```
 
 where $`\lambda_j`$ runs over the partitions of the integer $`\Delta_j`$, and
-$`F_n=\sum_\rho\prod_{i\notin\operatorname{im}\rho}W(M_i)\prod_{j\lt d}U_j(M_{\rho(j)})`$; $`W`$, $`U_j`$ and $`F_n`$
+$`F_n=\sum_\rho\prod_{i\notin\mathrm{im}\,\rho}W(M_i)\prod_{j\lt d}U_j(M_{\rho(j)})`$; $`W`$, $`U_j`$ and $`F_n`$
 depend on $`\mathbf s`$ and $`\lambda_0,\dots,\lambda_d`$.
 
 <a id="remark-s2-3"></a>
